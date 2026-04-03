@@ -1,26 +1,23 @@
 #!/bin/bash
-# Start ssh server
-service ssh restart 
+set -euo pipefail
 
-# Starting the services
+service ssh restart
 bash start-services.sh
 
-# Creating a virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
+pip install --no-cache-dir -r requirements.txt
+venv-pack -f -o .venv.tar.gz
 
-# Install any packages
-pip install -r requirements.txt  
-
-# Package the virtual env.
-venv-pack -o .venv.tar.gz
-
-# Collect data
+echo "Preparing data"
 bash prepare_data.sh
-
-
-# Run the indexer
+echo "Indexing data"
 bash index.sh
 
-# Run the ranker
-bash search.sh "this is a query!"
+echo "Running example queries"
+bash search.sh "black holes physics"
+bash search.sh "christmas carol"
+bash search.sh "dog"
+
+echo "Search engine demo completed. Services stay up for inspection."
+tail -f /dev/null

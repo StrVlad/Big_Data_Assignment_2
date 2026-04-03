@@ -1,8 +1,10 @@
 #!/bin/bash
-echo "This script include commands to run mapreduce jobs using hadoop streaming to index documents"
+set -euo pipefail
 
-echo "Input path is :"
-echo $1
+INPUT_PATH="${1:-/input/data}"
 
+echo "Building the Hadoop index from ${INPUT_PATH}"
+bash create_index.sh "${INPUT_PATH}"
 
-hdfs dfs -ls /
+echo "Storing the index in Cassandra"
+bash store_index.sh
